@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finanças Off-line Pro</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --income: #2ecc71;
+            --expense: #e74c3c;
+            --background: #f5f6fa;
+            --card-bg: #ffffff;
+            --accent: #3498db;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--primary);
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        /* Painel de Resumos */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+            text-align: center;
+        }
+
+        .main-balance {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+        }
+
+        .balance-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .small-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        /* Filtro de Mês */
+        .filter-section {
+            background: var(--card-bg);
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+        }
+
+        /* Formulário */
+        .form-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+            margin-bottom: 20px;
+        }
+
+        h3 {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .input-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            background-color: #fff;
+            -webkit-appearance: none; /* Melhora visual no Android */
+        }
+
+        /* Correção para inputs nativos de data/select no mobile */
+        input[type="date"] {
+            font-family: inherit;
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            color: white;
+            transition: background 0.2s;
+        }
+
+        button:active {
+            opacity: 0.8;
+        }
+
+        .btn-income { background-color: var(--income); }
+        .btn-expense { background-color: var(--expense); }
+
+        /* Lista de Transações */
+        .history-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+        }
+
+        .transaction-list {
+            list-style: none;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-tx {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .meta-tx {
+            font-size: 0.75rem;
+            color: #7f8c8d;
+            margin-top: 2px;
+        }
+
+        .val-income { color: var(--income); font-weight: bold; }
+        .val-expense { color: var(--expense); font-weight: bold; }
+
+        .btn-delete {
+            background: none;
+            color: #c0392b;
+            padding: 5px 10px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h2>Finanças Pessoais</h2>
+    </header>
+
+    <div class="dashboard">
+        <div class="card main-balance">
+            <p>Saldo Geral Acumulado</p>
+            <div id="total-general" class="value">R$ 0,00</div>
+        </div>
+        <div class="balance-grid">
+            <div class="card">
+                <p>Balanço do Mês</p>
+                <div id="total-month" class="small-value">R$ 0,00</div>
+            </div>
+            <div class="card">
+                <p>Balanço do Ano</p>
+                <div id="total-year" class="small-value">R$ 0,00</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-section">
+        <label for="filter-month" style="margin-bottom: 0; font-weight: bold;">Ver histórico de:</label>
+        <input type="month" id="filter-month" style="width: auto; padding: 5px 10px;" onchange="updateUI()">
+    </div>
+
+    <div class="form-card">
+        <h3>Novo Lançamento</h3>
+        
+        <div class="input-group">
+            <label for="date">Data do Lançamento</label>
+            <input type="date" id="date">
+        </div>
+
+        <div class="input-group">
+            <label for="description">Descrição</label>
+            <input type="text" id="description" placeholder="Ex: Internet, Mercado, Pix recebido...">
+        </div>
+
+        <div class="input-group">
+            <label for="amount">Valor (R$)</label>
+            <input type="number" step="0.01" id="amount" placeholder="0,00">
+        </div>
+
+        <div class="input-group">
+            <label for="category">Categoria</label>
+            <select id="category">
+                <option value="Geral">Geral</option>
+                <option value="Alimentação">Alimentação</option>
+                <option value="Transporte">Transporte</option>
+                <option value="Lazer">Lazer</option>
+                <option value="Salário">Salário</option>
+                <option value="Moradia">Moradia</option>
+                <option value="Saúde">Saúde</option>
+                <option value="Outros">Outros</option>
+            </select>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-income" onclick="addTransaction('entrada')">+ Entrada</button>
+            <button class="btn-expense" onclick="addTransaction('saída')">- Saída</button>
+        </div>
+    </div>
+
+    <div class="history-card">
+        <h3>Lançamentos do Mês</h3>
+        <ul id="transaction-list" class="transaction-list">
+            </ul>
+    </div>
+</div>
+
+<script>
+    // Inicializa a lista de transações buscando do LocalStorage
+    let transactions = JSON.parse(localStorage.getItem('transactions_v2')) || [];
+
+    // Define os inputs de data para o dia/mês atual por padrão ao abrir o app
+    const today = new Date();
+    const currentYearMonth = today.toISOString().substring(0, 7); // Formato YYYY-MM
+    document.getElementById('filter-month').value = currentYearMonth;
+    document.getElementById('date').value = today.toISOString().substring(0, 10); // Formato YYYY-MM-DD
+
+    function formatCurrency(value) {
+        return `R$ ${value.toFixed(2).replace('.', ',')}`;
+    }
+
+    function updateUI() {
+        const list = document.getElementById('transaction-list');
+        const totalGeneralDisplay = document.getElementById('total-general');
+        const totalMonthDisplay = document.getElementById('total-month');
+        const totalYearDisplay = document.getElementById('total-year');
+        
+        // Obter o mês/ano selecionado no filtro (Formato: "YYYY-MM")
+        const selectedMonthYear = document.getElementById('filter-month').value;
+        const selectedYear = selectedMonthYear.substring(0, 4);
+
+        list.innerHTML = '';
+
+        let totalGeneral = 0;
+        let totalMonth = 0;
+        let totalYear = 0;
+
+        // Passa por todas as transações para calcular os totais e listar as corretas
+        transactions.forEach((tx, index) => {
+            const isIncome = tx.type === 'entrada';
+            const value = parseFloat(tx.amount);
+            const txValue = isIncome ? value : -value;
+
+            // 1. Acumulado Geral (Tudo que já foi lançado)
+            totalGeneral += txValue;
+
+            // Extrair ano e mês da transação (Formato salvo: "YYYY-MM-DD")
+            const txYearMonth = tx.date.substring(0, 7);
+            const txYear = tx.date.substring(0, 4);
+
+            // 2. Acumulado do Ano Selecionado
+            if (txYear === selectedYear) {
+                totalYear += txValue;
+            }
+
+            // 3. Acumulado do Mês Selecionado
+            if (txYearMonth === selectedMonthYear) {
+                totalMonth += txValue;
+
+                // Formatar data para exibição brasileira (DD/MM)
+                const dateParts = tx.date.split('-');
+                const formattedDate = `${dateParts[2]}/${dateParts[1]}`;
+
+                // Adiciona o item na lista visual apenas se for do mês selecionado
+                const li = document.createElement('li');
+                li.className = 'transaction-item';
+                li.innerHTML = `
+                    <div class="info-tx">
+                        <span>${tx.description}</span>
+                        <span class="meta-tx">${formattedDate} • ${tx.category}</span>
+                    </div>
+                    <div>
+                        <span class="${isIncome ? 'val-income' : 'val-expense'}">
+                            ${isIncome ? '+' : '-'} ${formatCurrency(value)}
+                        </span>
+                        <button class="btn-delete" onclick="deleteTransaction(${index})">❌</button>
+                    </div>
+                `;
+                list.appendChild(li);
+            }
+        });
+
+        // Atualiza as telas de saldo com as cores corretas (verde se positivo, vermelho se negativo)
+        totalGeneralDisplay.innerText = formatCurrency(totalGeneral);
+        totalGeneralDisplay.style.color = totalGeneral >= 0 ? '#2ecc71' : '#ff7675';
+
+        totalMonthDisplay.innerText = formatCurrency(totalMonth);
+        totalMonthDisplay.style.color = totalMonth >= 0 ? '#2ecc71' : '#e74c3c';
+
+        totalYearDisplay.innerText = formatCurrency(totalYear);
+        totalYearDisplay.style.color = totalYear >= 0 ? '#2ecc71' : '#e74c3c';
+
+        // Salva os dados de forma persistente no dispositivo
+        localStorage.setItem('transactions_v2', JSON.stringify(transactions));
+    }
+
+    function addTransaction(type) {
+        const dateInput = document.getElementById('date');
+        const descriptionInput = document.getElementById('description');
+        const amountInput = document.getElementById('amount');
+        const categoryInput = document.getElementById('category');
+
+        const date = dateInput.value;
+        const description = descriptionInput.value.trim();
+        const amount = parseFloat(amountInput.value);
+        const category = categoryInput.value;
+
+        if (!date || description === '' || isNaN(amount) || amount <= 0) {
+            alert('Por favor, preencha todos os campos corretamente!');
+            return;
+        }
+
+        const transaction = {
+            date,
+            description,
+            amount,
+            category,
+            type
+        };
+
+        // Adiciona e ordena por data (mais recente primeiro se preferir, ou apenas joga no array)
+        transactions.push(transaction);
+        
+        // Ordena as transações por data para que fiquem organizadas no histórico
+        transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        updateUI();
+
+        // Limpa os campos mantendo a data ativa
+        descriptionInput.value = '';
+        amountInput.value = '';
+        categoryInput.value = 'Geral';
+    }
+
+    function deleteTransaction(index) {
+        if(confirm("Deseja realmente apagar este lançamento?")) {
+            transactions.splice(index, 1);
+            updateUI();
+        }
+    }
+
+    // Inicialização do App
+    updateUI();
+</script>
+
+</body>
+</html>
